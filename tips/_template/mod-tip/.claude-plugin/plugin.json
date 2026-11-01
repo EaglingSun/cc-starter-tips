@@ -1,0 +1,7 @@
+{
+  "name": "my-mod-tip",
+  "version": "0.1.0",
+  "description": "<한 줄 설명 — 무엇을 막거나 알려 주는 mod 인가>",
+  "author": { "name": "cc-starter-tips" },
+  "types": "./types/index.d.ts"
+}

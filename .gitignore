@@ -1,0 +1,9 @@
+docs/
+dist/
+node_modules/
+**/.claude-plugin/types/
+.credentials.json
+*cache*.json
+settings.local.json
+__pycache__/
+.pytest_cache/

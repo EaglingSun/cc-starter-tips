@@ -1,0 +1,13 @@
+#!/bin/sh
+# cc-starter-tips pre-commit: check-share (index whole tree) -> check-tips.
+# Enable once per clone:  git config core.hooksPath scripts/hooks
+# Maintainer copy runs check-share -Strict:  git config cc-starter-tips.strict true
+# Do not put `exec` on the check-share line: `exec a && b` replaces the shell with a, so b never runs (R1-01).
+
+strict=""
+if [ "$(git config --get cc-starter-tips.strict)" = "true" ]; then
+  strict="-Strict"
+fi
+
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/check-share.ps1 $strict || exit 1
+exec powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/check-tips.ps1
