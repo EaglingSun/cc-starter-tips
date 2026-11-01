@@ -6,8 +6,8 @@
   - 설치 폴더의 ccstatusline-ctx.ps1 에 이 팁 표식이 없으면 아무것도 지우지 않고 exit 2
   - settings.json 의 statusLine 이 이 팁 값일 때만 되돌린다: 백업 값으로 복원 / 설치 전에 없던 키면 삭제.
     설치 뒤 사용자가 바꾼 값이면 그대로 둔다(덮지 않음)
-  - $K\cc-starter-tips\statusline-3line\ 과 백업 파일을 지우고, 비게 된 backup\ · cc-starter-tips\ 폴더도 지운다
-  - npm 패키지(ccstatusline)는 남긴다 — 지우려면 npm uninstall -g ccstatusline
+  - $K\cc-starter-tips\statusline-3line\(팁 전용 엔진 engine\ 포함)과 백업 파일을 지우고, 비게 된 backup\ · cc-starter-tips\ 폴더도 지운다
+  - 전역 ccstatusline 은 설치한 적이 없으므로 건드리지 않는다(v0.1 로 전역 설치했다면 npm uninstall -g ccstatusline)
 #>
 param(
     [string]$ConfigDir = $(if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { Join-Path $HOME '.claude' })
@@ -64,5 +64,5 @@ if (Test-Path -LiteralPath $InstallDir) { Remove-Item -LiteralPath $InstallDir -
 if (Test-Path -LiteralPath $Backup) { Remove-Item -LiteralPath $Backup -Force; Write-Host "제거: $Backup" }
 Remove-IfEmpty $BackupDir
 Remove-IfEmpty $Root
-Write-Host "npm 패키지 ccstatusline 은 남겼습니다 — 지우려면 npm uninstall -g ccstatusline"
+Write-Host "팁 전용 엔진(ccstatusline)도 함께 지웠습니다. 전역 ccstatusline 은 건드리지 않았습니다"
 exit 0

@@ -4,10 +4,10 @@
   판정은 이 리터럴로 한다(빈 출력 · exit 0 을 성공으로 읽지 않는다).
 
 .DESCRIPTION
-  샘플은 cmd 의 < 리디렉션으로 넘긴다 — PowerShell 파이프는 콘솔 코드페이지 65001 에서 npm .ps1 셰임에 BOM 을 붙여 ccstatusline 의 JSON 파싱이 깨진다
+  샘플은 cmd 의 < 리디렉션으로 넘긴다 — PowerShell 파이프는 콘솔 코드페이지 65001 에서 BOM 을 붙여 ccstatusline 의 JSON 파싱이 깨진다
   verify-1  설치된 ccstatusline 설정의 ctx 위젯 명령을 cmd /d /s /c 로 그대로 실행 + files\sample-input.json → 'Ctx Used: 42.0%'
-  verify-2  ccstatusline --config <설치된 설정> 에 같은 샘플 → 'Ctx Used:' 가 들어 있음 (ccstatusline 은 공백을 NBSP 로 낸다)
-  verify-3  $K\settings.json 의 statusLine.command == ccstatusline --config "<설치된 설정>"
+  verify-2  팁 전용 엔진(engine\…\ccstatusline.js)으로 같은 샘플 렌더링 → 'Ctx Used:' 가 들어 있음 (공백은 NBSP 로 나온다)
+  verify-3  $K\settings.json 의 statusLine.command == node "<엔진>" --config "<설치된 설정>"
   verify-4  설치된 ccstatusline 설정 앞 3바이트가 UTF-8 BOM 이 아님
   BOM 이 있으면 verify-2 를 돌리지 않는다 — ccstatusline 이 그 파일을 기본값으로 덮어쓴다.
 #>
@@ -26,6 +26,7 @@ $TipRoot = Split-Path $PSScriptRoot -Parent
 $Sample = Join-Path $TipRoot 'files\sample-input.json'
 $InstallDir = Join-Path $ConfigDir "cc-starter-tips\$Tip"
 $CfgPath = Join-Path $InstallDir 'ccstatusline-settings.json'
+$EngineJs = Join-Path $InstallDir 'engine\node_modules\ccstatusline\dist\ccstatusline.js'
 $Settings = Join-Path $ConfigDir 'settings.json'
 $Ansi = "$([char]27)\[[0-9;]*m"
 
@@ -72,12 +73,12 @@ if (-not $hasCfg) {
     Check 'verify-2' $false "설정 없음 $CfgPath"
 } elseif ($hasBom) {
     Check 'verify-2' $false "건너뜀 — 설정에 BOM 이 있어 ccstatusline 을 돌리면 기본값으로 덮어씀"
-} elseif (-not (Get-Command ccstatusline -ErrorAction SilentlyContinue)) {
-    Check 'verify-2' $false "ccstatusline 을 찾지 못함 (PATH)"
+} elseif (-not (Test-Path -LiteralPath $EngineJs)) {
+    Check 'verify-2' $false "팁 전용 엔진 없음 $EngineJs — install.ps1 을 다시 실행하세요"
 } else {
     $prevDir = $env:CLAUDE_CONFIG_DIR
     $env:CLAUDE_CONFIG_DIR = $ConfigDir
-    try { $out = Invoke-Native { & cmd.exe /d /s /c ('ccstatusline --config "' + $CfgPath + '" < "' + $Sample + '"') } }
+    try { $out = Invoke-Native { & cmd.exe /d /s /c ('node "' + $EngineJs + '" --config "' + $CfgPath + '" < "' + $Sample + '"') } }
     finally { $env:CLAUDE_CONFIG_DIR = $prevDir }
     $got = Clean $out
     $short = if ($got.Length -gt 300) { $got.Substring(0, 300) + '…' } else { $got }
@@ -85,7 +86,7 @@ if (-not $hasCfg) {
 }
 
 # verify-3 — settings.json statusLine
-$expected = 'ccstatusline --config "' + $CfgPath + '"'
+$expected = 'node "' + $EngineJs + '" --config "' + $CfgPath + '"'
 if (-not (Test-Path -LiteralPath $Settings)) {
     Check 'verify-3' $false "settings.json 없음 $Settings"
 } else {

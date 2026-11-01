@@ -2,15 +2,16 @@
 // JSON.parse → 키 하나 교체 → 2칸 들여쓰기 · BOM 없음 · 임시 파일 뒤 이름 바꾸기. 다른 키는 그대로 둔다.
 // (PowerShell 5.1 ConvertTo-Json 은 기본 -Depth 2 에서 잘리고 Set-Content -Encoding UTF8 은 BOM 을 붙여서 쓰지 않는다)
 //
-//   node merge-settings.mjs install   <settings.json> <backup.json> <ccstatusline 설정.json>
+//   node merge-settings.mjs install   <settings.json> <backup.json> <ccstatusline 설정.json> <엔진 ccstatusline.js>
 //   node merge-settings.mjs uninstall <settings.json> <backup.json> <ccstatusline 설정.json>
 //   node merge-settings.mjs get       <settings.json>        → statusLine.command 한 줄 (없으면 exit 3)
 //
+// 「이 팁의 statusLine」 = command 에 --config "<이 팁 설정>" 이 들어 있음 — v0.1(전역 ccstatusline) · v0.2(팁 전용 엔진) 둘 다
 // 종료: 0 성공 · 1 실패(파일은 건드리지 않음) · 3 get 대상 없음
 import fs from "node:fs";
 import path from "node:path";
 
-const [cmd, settingsPath, backupPath, configPath] = process.argv.slice(2);
+const [cmd, settingsPath, backupPath, configPath, enginePath] = process.argv.slice(2);
 
 function fail(message) {
   console.log(`FAIL merge-settings: ${message}`);
@@ -39,9 +40,10 @@ function writeJson(p, value) {
   fs.renameSync(tmp, p);
 }
 
-const ourCommand = (cfg) => `ccstatusline --config "${cfg}"`;
+const ourCommand = (cfg, engine) => `node "${engine}" --config "${cfg}"`;
 const isOurs = (statusLine, cfg) =>
-  statusLine !== null && typeof statusLine === "object" && statusLine.command === ourCommand(cfg);
+  statusLine !== null && typeof statusLine === "object" && typeof statusLine.command === "string" &&
+  statusLine.command.includes(`--config "${cfg}"`);
 
 function install() {
   const settings = fs.existsSync(settingsPath) ? readJson(settingsPath) : {};
@@ -56,7 +58,7 @@ function install() {
     writeJson(backupPath, backup);
     console.log(`백업: ${backupPath}`);
   }
-  settings.statusLine = { type: "command", command: ourCommand(configPath), padding: 0, refreshInterval: 10 };
+  settings.statusLine = { type: "command", command: ourCommand(configPath, enginePath), padding: 0, refreshInterval: 10 };
   writeJson(settingsPath, settings);
   console.log(`statusLine: ${settingsPath}`);
 }
@@ -93,7 +95,7 @@ function get() {
   console.log(command);
 }
 
-if (cmd === "install" && settingsPath && backupPath && configPath) install();
+if (cmd === "install" && settingsPath && backupPath && configPath && enginePath) install();
 else if (cmd === "uninstall" && settingsPath && backupPath && configPath) uninstall();
 else if (cmd === "get" && settingsPath) get();
-else fail("사용법: install|uninstall <settings.json> <backup.json> <설정.json> · get <settings.json>");
+else fail("사용법: install <settings.json> <backup.json> <설정.json> <엔진.js> · uninstall <settings.json> <backup.json> <설정.json> · get <settings.json>");

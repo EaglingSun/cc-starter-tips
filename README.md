@@ -18,7 +18,7 @@
 
 | 팁 | 하는 일 | Node 필요 | 설치 경로 | 소요 시간 |
 |---|---|---|---|---|
-| [statusline-3line](tips/statusline-3line/) | status line 3줄 — 작업 폴더 / 모델 · 컨텍스트 % · 사용량 · 비용 / 브랜치 · PR · 주간 리셋 | 예 | A · B | 수 초(ccstatusline 처음이면 npm 내려받기 추가) |
+| [statusline-3line](tips/statusline-3line/) | status line 3줄 — 작업 폴더 / 모델 · 컨텍스트 % · 5h · 주간 · Fable 사용량 · 비용 / 브랜치 · PR · 리셋 타이머 | 예 | A · B | 처음 ccstatusline(약 3MB) 내려받기 + 수 초 |
 
 ## 설치 — 두 가지 경로
 
