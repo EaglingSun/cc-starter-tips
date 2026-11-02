@@ -1,0 +1,7 @@
+{
+  "name": "ctx-guard",
+  "version": "0.1.0",
+  "description": "컨텍스트 가드 — 메인 세션 이미지 Read 3장 초과 시 막고, 컨텍스트 50% · 70% 에서 위임 · 새 세션 안내를 모델에게 붙인다",
+  "author": { "name": "cc-starter-tips" },
+  "types": "./types/index.d.ts"
+}

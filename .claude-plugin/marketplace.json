@@ -7,6 +7,11 @@
       "name": "statusline-3line",
       "source": "./tips/statusline-3line",
       "description": "status line 3줄 — 작업 폴더 / 모델 · 컨텍스트 % · 5h · 주간 · Fable 사용량 · 비용 / 브랜치 · PR · 리셋 타이머 (팁 전용 ccstatusline 2.2.33)"
+    },
+    {
+      "name": "ctx-guard",
+      "source": "./tips/ctx-guard",
+      "description": "컨텍스트 가드 mod — 메인 세션 이미지 Read 3장 초과 시 막고, 컨텍스트 50% · 70% 에서 위임 · 새 세션 안내를 모델에게 붙인다"
     }
   ]
 }
