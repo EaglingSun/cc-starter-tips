@@ -24,7 +24,7 @@ SYSTEM32 = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32"
 POWERSHELL = SYSTEM32 / "WindowsPowerShell" / "v1.0" / "powershell.exe"
 BOM = b"\xef\xbb\xbf"
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
-CTX_LITERAL = "Ctx Used: 42.0%"
+CTX_LITERAL = "Ctx Used: 84K"
 PIN_VERSION = "2.2.33"
 PIN = f"ccstatusline@{PIN_VERSION}"
 USAGE_ERRORS = ("[Timeout]", "[Rate limited]", "[No credentials]", "[API Error]", "[Parse Error]")
@@ -193,15 +193,43 @@ def test_sample_input_is_neutral():
     assert "Users" not in json.dumps(sample)
 
 
-def test_ctx_widget_prints_expected_literal_for_sample(home):
-    sample = (FILES / "sample-input.json").read_text(encoding="utf-8")
+def _run_ctx_widget(payload: str, home: Path) -> subprocess.CompletedProcess:
     r = subprocess.run(
         [str(POWERSHELL), "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(FILES / "ccstatusline-ctx.ps1")],
-        input=sample, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60, env=_env(home),
+        input=payload, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60, env=_env(home),
     )
     assert r.returncode == 0, r.stderr
+    return r
+
+
+def test_ctx_widget_prints_expected_literal_for_sample(home):
+    # 샘플은 current_usage 가 없다 → total_input_tokens(84,000) 를 K 로 표시
+    r = _run_ctx_widget((FILES / "sample-input.json").read_text(encoding="utf-8"), home)
     assert ANSI.sub("", r.stdout).strip() == CTX_LITERAL
-    assert "\x1b[33m" in r.stdout  # 30~50% = yellow
+    assert "\x1b[32m" in r.stdout  # 300K 미만 = green
+
+
+@pytest.mark.parametrize("tokens, text, color", [
+    (140_494, "Ctx Used: 140K", "\x1b[32m"),
+    (299_999, "Ctx Used: 299K", "\x1b[32m"),  # 내림 — 색 경계를 숫자가 먼저 넘지 않는다
+    (300_000, "Ctx Used: 300K", "\x1b[33m"),
+    (499_999, "Ctx Used: 499K", "\x1b[33m"),
+    (500_000, "Ctx Used: 500K", "\x1b[31m"),
+    (700_000, "Ctx Used: 700K", "\x1b[91m"),
+])
+def test_ctx_widget_shows_tokens_with_1m_thresholds_ignoring_used_percentage(home, tokens, text, color):
+    # used_percentage 는 /autocompact 창(auto = 400K) 기준이라 쓰지 않는다 — 90 을 줘도 토큰 수로만 판정
+    payload = json.dumps({"context_window": {
+        "current_usage": {"input_tokens": 0, "cache_creation_input_tokens": 0, "cache_read_input_tokens": tokens},
+        "used_percentage": 90, "context_window_size": 400000}})
+    r = _run_ctx_widget(payload, home)
+    assert ANSI.sub("", r.stdout).strip() == text
+    assert color in r.stdout
+
+
+def test_ctx_widget_prints_nothing_before_first_response(home):
+    payload = json.dumps({"context_window": {"current_usage": None, "total_input_tokens": 0, "used_percentage": 0}})
+    assert _run_ctx_widget(payload, home).stdout.strip() == ""
 
 
 # --- 사용량 칸 (엔진 실물) --------------------------------------------------------------------

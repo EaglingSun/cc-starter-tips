@@ -1,6 +1,6 @@
 ---
 name: statusline-3line
-description: Claude Code 아래 status line 을 3줄(작업 폴더 / 모델 · 컨텍스트 % · 5h · 주간 · Fable 사용량 · 비용 / git 브랜치 · PR · 리셋 타이머)로 설치 · 확인 · 되돌린다. 사용자가 「status line 3줄로 설치해줘」 「상태줄 3줄로 바꿔줘」 「status line 제대로 됐는지 봐줘」 「status line 되돌려줘」 라고 할 때 쓴다.
+description: Claude Code 아래 status line 을 3줄(작업 폴더 / 모델 · 컨텍스트 사용량(K) · 5h · 주간 · Fable 사용량 · 비용 / git 브랜치 · PR · 리셋 타이머)로 설치 · 확인 · 되돌린다. 사용자가 「status line 3줄로 설치해줘」 「상태줄 3줄로 바꿔줘」 「status line 제대로 됐는지 봐줘」 「status line 되돌려줘」 라고 할 때 쓴다.
 ---
 
 # statusline-3line

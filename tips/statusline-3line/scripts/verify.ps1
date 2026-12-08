@@ -5,7 +5,7 @@
 
 .DESCRIPTION
   샘플은 cmd 의 < 리디렉션으로 넘긴다 — PowerShell 파이프는 콘솔 코드페이지 65001 에서 BOM 을 붙여 ccstatusline 의 JSON 파싱이 깨진다
-  verify-1  설치된 ccstatusline 설정의 ctx 위젯 명령을 cmd /d /s /c 로 그대로 실행 + files\sample-input.json → 'Ctx Used: 42.0%'
+  verify-1  설치된 ccstatusline 설정의 ctx 위젯 명령을 cmd /d /s /c 로 그대로 실행 + files\sample-input.json → 'Ctx Used: 84K'
   verify-2  팁 전용 엔진(engine\…\ccstatusline.js)으로 같은 샘플 렌더링 → 'Ctx Used:' 가 들어 있음 (공백은 NBSP 로 나온다)
   verify-3  $K\settings.json 의 statusLine.command == node "<엔진>" --config "<설치된 설정>"
   verify-4  설치된 ccstatusline 설정 앞 3바이트가 UTF-8 BOM 이 아님
@@ -20,7 +20,7 @@ $ErrorActionPreference = 'Stop'
 $OutputEncoding = [Console]::OutputEncoding
 
 $Tip = 'statusline-3line'
-$CtxLiteral = 'Ctx Used: 42.0%'
+$CtxLiteral = 'Ctx Used: 84K'
 $ConfigDir = [IO.Path]::GetFullPath($ConfigDir)
 $TipRoot = Split-Path $PSScriptRoot -Parent
 $Sample = Join-Path $TipRoot 'files\sample-input.json'
